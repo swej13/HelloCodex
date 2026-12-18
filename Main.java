@@ -5,41 +5,76 @@ public class Main {
         System.out.println("Hello Swejal! My first project using OpenAI Codex.");
 
         Calculator calculator = new Calculator();
-        try (Scanner scanner = new Scanner(System.in)) {
-            System.out.print("Enter the first number: ");
-            double firstNumber = scanner.nextDouble();
+        Scanner scanner = new Scanner(System.in);
 
-            System.out.print("Enter an operation (+, -, *, /): ");
-            String operation = scanner.next();
-
-            System.out.print("Enter the second number: ");
-            double secondNumber = scanner.nextDouble();
-
-            try {
-                double result;
-                switch (operation) {
-                    case "+":
-                        result = calculator.add(firstNumber, secondNumber);
-                        break;
-                    case "-":
-                        result = calculator.subtract(firstNumber, secondNumber);
-                        break;
-                    case "*":
-                        result = calculator.multiply(firstNumber, secondNumber);
-                        break;
-                    case "/":
-                        result = calculator.divide(firstNumber, secondNumber);
-                        break;
-                    default:
-                        System.out.println("Unknown operation: " + operation);
-                        return;
-                }
-                System.out.println("Result: " + result);
-            } catch (ArithmeticException exception) {
-                System.out.println(exception.getMessage());
-            }
-        } catch (java.util.InputMismatchException exception) {
-            System.out.println("Please enter valid numbers and an operation.");
+        Double firstNumber = readNumber(scanner, "Enter the first number: ");
+        if (firstNumber == null) {
+            return;
         }
+
+        System.out.print("Enter an operation (+, -, *, /): ");
+        if (!scanner.hasNext()) {
+            System.out.println("Input ended before an operation was entered.");
+            return;
+        }
+        String operation = scanner.next();
+        if (!isSupportedOperation(operation)) {
+            System.out.println("Unsupported operation '" + operation + "'. Use +, -, *, or /.");
+            return;
+        }
+
+        Double secondNumber = readNumber(scanner, "Enter the second number: ");
+        if (secondNumber == null) {
+            return;
+        }
+
+        try {
+            double result;
+            switch (operation) {
+                case "+":
+                    result = calculator.add(firstNumber, secondNumber);
+                    break;
+                case "-":
+                    result = calculator.subtract(firstNumber, secondNumber);
+                    break;
+                case "*":
+                    result = calculator.multiply(firstNumber, secondNumber);
+                    break;
+                case "/":
+                    result = calculator.divide(firstNumber, secondNumber);
+                    break;
+                default:
+                    // The operation is validated before reaching this switch.
+                    throw new IllegalStateException("Validated operation was not handled.");
+            }
+            System.out.println("Result: " + result);
+        } catch (ArithmeticException exception) {
+            System.out.println("Calculation error: " + exception.getMessage());
+        }
+    }
+
+    private static Double readNumber(Scanner scanner, String prompt) {
+        System.out.print(prompt);
+        if (!scanner.hasNext()) {
+            System.out.println("Input ended before a number was entered.");
+            return null;
+        }
+        if (!scanner.hasNextDouble()) {
+            String invalidInput = scanner.next();
+            System.out.println("Invalid number '" + invalidInput + "'. Please enter a finite numeric value.");
+            return null;
+        }
+
+        double number = scanner.nextDouble();
+        if (!Double.isFinite(number)) {
+            System.out.println("Invalid number. Please enter a finite numeric value.");
+            return null;
+        }
+        return number;
+    }
+
+    private static boolean isSupportedOperation(String operation) {
+        return operation.equals("+") || operation.equals("-")
+                || operation.equals("*") || operation.equals("/");
     }
 }
